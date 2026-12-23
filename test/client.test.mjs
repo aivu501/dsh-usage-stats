@@ -848,7 +848,8 @@ const locale = {
 const ctx = {
   locale,
   get(name) {
-    if (name === 'remote.usageStats') {
+    lookedUpKeys.push(name)
+    if (name === 'remote:usageStats') {
       return {
         async command(request) {
           requests.push(request)
@@ -883,6 +884,7 @@ const ctx = {
   },
 }
 
+const lookedUpKeys = []
 plugin.apply(ctx)
 await new Promise((resolve) => setTimeout(resolve, 0))
 
@@ -906,6 +908,7 @@ assert.equal(descriptor.parameters.length, 1)
 assert.equal(descriptor.parameters[0].codec.mode, 'strict')
 
 assert.deepEqual(requests, [{ action: 'getStats' }], 'the page loads once after mounting')
+assert.deepEqual(lookedUpKeys, ['remote:usageStats'], 'the 0.4 associated remote key is used')
 
 assert.deepEqual(slotInjections, ['settings.section', 'settings.section.icon'])
 assert.equal(registrations.length, 2)
@@ -937,6 +940,7 @@ assert.equal(iconRegistration.component, helpers.SectionNavIcon)
 
 await injected.actions.refresh()
 assert.deepEqual(requests, [{ action: 'getStats' }, { action: 'refresh' }])
+assert.deepEqual(lookedUpKeys, ['remote:usageStats', 'remote:usageStats'], 'refresh uses the same associated key')
 
 // Regression: the view must read the injected `use<Name>` hooks and the
 // framework `useTheme` standard prop from props. It used to read

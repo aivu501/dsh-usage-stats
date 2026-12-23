@@ -16,7 +16,7 @@ dsh-usage-stats 是一个非官方的 DeepSeek Harness 设置面板插件，在�
 - Host 与 Client 分端实现，Client 不得访问文件系统或会话日志。
 - 图表与界面沿用现有实现（React + 手写 CSS/SVG），不为局部改动引入新框架或构建流程。
 - 保持现有 DSH 扩展 API 兼容方式；`package.json` 未声明宿主版本约束，不要添加 `engines.dsh` 或 DSH peer 依赖。
-- 插件版本号在 `package.json`，与宿主版本号无关；已验证宿主版本见 README 的「兼容性」。
+- 插件版本号在 `package.json`，须与已验证的宿主版本保持一致；已验证宿主版本见 README 的「兼容性」。
 
 ## 目录与职责
 
@@ -62,7 +62,7 @@ npm pack --dry-run  # 检查实际发布内容
 ```
 
 - **Host**：`inject = ['typert']`；`ctx.provide('usageStats', { command })`；Typert invocation id 为 `dsh-usage-stats#usageStats/command`；action 为 `getStats`（可带 `force`）与 `refresh`；错误码为 `bad-request`、`stats-unavailable`、`scan-failed`。Typert 不可用时服务仍会提供，但设置页无法加载。
-- **Client**：入口必须是 `window.__ModuleLoader__.load({ id: 'dsh-usage-stats', factory(require) { ... } })`，只 `require('react')`；`inject = ['slots', 'locale', 'remote', 'typert']`；用 `ctx.remote.$mount()` 注册同一 invocation（strict codec），通过 `ctx.get('remote.usageStats').command()` 调用。
+- **Client**：入口必须是 `window.__ModuleLoader__.load({ id: 'dsh-usage-stats', factory(require) { ... } })`，只 `require('react')`；`inject = ['slots', 'locale', 'remote', 'typert']`；用 `ctx.remote.$mount()` 注册同一 invocation（strict codec），通过 `ctx.get('remote:usageStats').command()` 调用。
 - **Slots**：`settings.section`（id `usage-stats`、order 101、locale `usage-stats`）返回 `actions.refresh` 与 `hooks: { stats, locale }`；`settings.section.icon` 使用同一 id，只画柱状图图标，不修改宿主 DOM。
 - **主题与国际化**：主题取 Slot 的 `useTheme` 标准 prop 的 `active.colorScheme`，取不到回退 `light`；文案用 `ctx.locale.register('usage-stats', { zh, en })` 注册、`ctx.locale.bind('usage-stats')` 绑定。
 

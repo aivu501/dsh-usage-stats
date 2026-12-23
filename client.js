@@ -1662,7 +1662,7 @@ window.__ModuleLoader__.load({
       const t = ctx.locale.bind(NS)
 
       async function callRemote(request) {
-        const remote = ctx.get('remote.usageStats')
+        const remote = ctx.get('remote:usageStats')
         if (remote === undefined || typeof remote.command !== 'function') {
           return { ok: false, error: { message: t('error.body') } }
         }
