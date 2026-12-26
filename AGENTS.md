@@ -110,6 +110,7 @@ npm pack --dry-run  # 检查实际发布内容
 - 未获用户明确要求，不提交、推送、打标签或发布。
 - 发布前运行 `npm run check`、`npm test`、`npm pack --dry-run`，并核对发布清单与两份 README。
 - 保持 `package.json`、Git 标签（`v<version>`）与 GitHub Releases 一致。
+- GitHub Release 一律创建为正式发布（非 draft、非 pre-release），即使版本号带有 alpha、beta、rc 等预发布标识。
 
 ## 验证要求
 
