@@ -804,7 +804,7 @@ await withStateDir(async (stateDir) => {
 // no host constraint so the plugin remains installable across host lines.
 const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
 assert.equal(manifest.name, 'dsh-usage-stats')
-assert.equal(manifest.version, '0.4.0-rc.1', 'the package version matches the verified DSH host version')
+assert.equal(manifest.version, '0.4.0-rc.2', 'the package version matches the verified DSH host version')
 assert.equal(manifest.engines?.dsh, undefined, 'the manifest declares no host version constraint')
 
 console.log('host tests passed')
