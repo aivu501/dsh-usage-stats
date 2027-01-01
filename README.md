@@ -1,153 +1,155 @@
-# dsh-usage-stats · Usage Statistics
+# dsh-usage-stats · 使用统计
 
-[中文文档](README.zh-CN.md) · [GitHub](https://github.com/ailawu0409/dsh-usage-stats) · [Releases](https://github.com/ailawu0409/dsh-usage-stats/releases) · [Issues](https://github.com/ailawu0409/dsh-usage-stats/issues)
+[English](README.en.md) | 中文
+
+[GitHub 仓库](https://github.com/ailawu0409/dsh-usage-stats) · [发布记录](https://github.com/ailawu0409/dsh-usage-stats/releases) · [问题反馈](https://github.com/ailawu0409/dsh-usage-stats/issues)
 
 [![CI](https://github.com/ailawu0409/dsh-usage-stats/actions/workflows/ci.yml/badge.svg)](https://github.com/ailawu0409/dsh-usage-stats/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A community plugin for DeepSeek Harness that adds a **Usage Statistics** section to Settings: token totals, per-session usage, activity, chat duration, and model share for local sessions.
+DeepSeek Harness 的设置面板插件：在「设置 → 使用统计」中展示本机会话的 Token 用量、按会话的用量排行、活跃情况、聊天时长与模型分布。
 
-> **Unofficial plugin:** Not affiliated with or endorsed by DeepSeek. DSH extension APIs may change between releases.
+> **非官方插件：** 与 DeepSeek 官方无隶属关系，也未经其背书。DSH 扩展 API 可能随版本变化。
 >
-> **Version note:** the version in `package.json` (currently `0.4.1-alpha.2`) matches the most recently verified DeepSeek Harness release. It remains the plugin version, and the manifest declares no host version constraint, so the compatibility notes below are advisory.
+> **版本说明：** `package.json` 中的版本号（当前 `0.4.1-alpha.2`）与该插件最近验证的 DeepSeek Harness 发布版本一致。它仍是插件版本，清单未声明宿主版本约束，因此下方兼容性说明仅供参考。
 
-## Features
+## 功能
 
-- **Overview**: three lifetime metrics — total tokens, peak tokens in a single day, and longest chat — independent of the trend range.
-- **Token activity heatmap**: a GitHub-style weekly grid with Daily / Weekly / Cumulative color modes. Hover a cell for the date and the value in the active mode; the summary line follows the mode and reports only the range the grid actually draws. Cells keep their size, so the grid shows 13–53 weeks depending on the panel width.
-- **Daily token trend**: smooth model-colored lines for Last 7 days / Last 30 days (8 or 31 points including today, at most 8 date labels, the six models with the most tokens in the range). Hover shows a vertical cursor and that day's per-model breakdown.
-- **Model usage**: a donut chart with the top five models plus an aggregated "Other models" segment, and a list using the same shares.
-- **Usage by session**: Sessions that still exist (archived ones included) ranked by token usage (up to 200 rows, scrolled inside the card), each showing its title, last active day, and a usage bar relative to the busiest listed Session. Deleted and subagent Sessions are not listed; a Session without a title is shown as "Untitled session · short id". Reopen the page or press **Refresh** after deleting or archiving.
-- **Fits the host**: follows the light/dark theme and official font, ships a Chinese/English UI, and appears in Settings navigation (below Archived sessions).
-- **States, refresh, and footer**: first load shows a skeleton, no usage shows an empty state, a first-load failure shows a full-page error with retry, a failed refresh keeps the existing data and shows one retryable banner, and a rendering crash is contained by an error boundary. The sticky **Refresh** button in the bottom-right corner triggers a full re-scan of every currently listed Session, not just a redraw. The footer reports the counted sessions, skipped sessions, a truncation notice when the cap is hit, and the local-only data source.
+- **概览**：三项终身指标——累计 Token 数、单日峰值 Token 数、最长聊天时长，不随趋势区间变化。
+- **Token 活动热力图**：GitHub 风格周网格，支持「每日 / 每周 / 累计」三种着色模式。悬停格子显示日期与当前模式下的数值；摘要行随模式切换，且只统计网格实际画出的区间。格子保持固定尺寸，面板宽度内显示 13–53 周。
+- **每日 Token 趋势图**：按模型分色的平滑折线，支持「近 7 日 / 近 30 日」（含今天共 8 / 31 个点，日期轴最多 8 个标签，只绘制区间内用量前 6 的模型）。悬停显示竖向参考线与当日各模型明细。
+- **模型用量**：环形图显示前 5 个模型加一个聚合的「其他模型」段，右侧列表使用同一占比。
+- **会话用量**：按 Token 用量从高到低列出当前仍存在的会话（含已归档，最多 200 条，卡片内滚动），每行显示标题、最近活跃日期和相对最高用量会话的占比条。已删除和子智能体会话不在此列表；没有标题的会话显示为「未命名会话 · 短 id」。删除或归档后请重新打开本页或点击「刷新」。
+- **贴合宿主**：跟随亮暗主题与官方字体，提供中英文界面，并出现在设置导航中（位于「归档管理」下方）。
+- **状态、刷新与底部说明**：首次加载显示骨架；没有用量时显示空状态；首次加载失败显示整页错误与重试；刷新失败保留已有数据并只在顶部显示一条可重试提示；渲染崩溃由错误边界兜底。右下角 sticky「刷新」按钮会触发对当前列表中所有会话的全量重扫，而不只是重绘。底部说明行汇总已统计会话数、已跳过会话、命中上限时的截断提示，以及「数据来自本机会话日志，仅在本机统计」。
 
-## Compatibility
+## 兼容性
 
-- Verified against DeepSeek Harness `0.4.1-alpha.2` (desktop). Newer host releases have not been verified. Light and dark presentation comes from the host's `useTheme` slot prop and falls back to light when the host does not supply it.
-- Per-session titles come from the host's session-list service; when it is unavailable titles fall back to the short id and the other statistics still work. Settings navigation icons need DSH 0.2.2 or newer; older hosts show the default gear without error.
-- The host requires Node.js 24.22.3 or newer in the 24.x line, or Node.js 26.13.1 or newer; the plugin's own development and tests still run on Node.js 22 or newer. There are no third-party runtime dependencies and no build step.
-- The Settings UI is available in English and Chinese. DSH ships eight interface languages (zh, en, ja, es, fr, de, ru, pt); the other six fall back to English for this plugin.
+- 已在 DeepSeek Harness `0.4.1-alpha.2`（桌面版）上验证；尚未验证更新的宿主版本。亮暗外观由宿主的 `useTheme` 插槽标准 prop 提供，宿主未提供时回退为亮色。
+- 会话用量卡片的标题取自宿主的会话列表服务；该服务缺失时标题回退为短 id，其余统计不受影响。设置导航图标需要 DSH 0.2.2 或更新版本；更旧宿主显示默认齿轮，不会报错。
+- 宿主需要 Node.js 24.x 系列的 24.22.3 或更高版本，或 Node.js 26.13.1 或更高版本；插件自身的开发与测试仍可在 Node.js 22 或更高版本上运行。无第三方运行时依赖，也无构建步骤。
+- 设置界面提供中英文。DSH 目前提供八种界面语言（zh、en、ja、es、fr、de、ru、pt）；其余六种对本插件回退到英文。
 
-## Install
+## 安装
 
-Open DeepSeek Harness Desktop once so its `desktop` profile exists, then fully quit the application before running any `dsh plugin --profile desktop ...` command. The command manages the profile and must not run while the app is using it.
+先打开一次 DeepSeek Harness 桌面版，让其 `desktop` profile 完成初始化，然后完全退出应用，再执行任何 `dsh plugin --profile desktop ...` 命令。该命令会管理 profile，不能在应用仍使用 profile 时运行。
 
-From GitHub:
+从 GitHub 安装：
 
 ```sh
 dsh plugin --profile desktop add github:ailawu0409/dsh-usage-stats
 ```
 
-To install a specific release, use its tag, for example:
+如需安装指定版本，可使用对应标签，例如：
 
 ```sh
 dsh plugin --profile desktop add github:ailawu0409/dsh-usage-stats#v0.4.1-alpha.2
 ```
 
-For local development, link the package directory into the profile:
+本地开发时，把包目录加入 profile：
 
 ```sh
 dsh plugin --profile desktop add /path/to/dsh-usage-stats
 ```
 
-Use `github:<your-account>/dsh-usage-stats` for a fork. Restart DeepSeek Harness, then open **Settings → Usage Statistics** (below Archived sessions). If you use a profile other than `desktop`, replace `desktop` consistently in these commands.
+安装 fork 的仓库时使用 `github:<你的账号>/dsh-usage-stats`。重启 DeepSeek Harness 后打开 **设置 → 使用统计**（位于「归档管理」下方）。如果使用 `desktop` 以外的 profile，请在以上命令中统一替换 `desktop`。
 
-### Upgrade
+### 升级
 
-Back up important local data, fully quit DeepSeek Harness, run the installation command again to fetch the desired revision, and restart the application. Check the [release notes](https://github.com/ailawu0409/dsh-usage-stats/releases) before upgrading. Existing plugin cache files are not intentionally cleared by an upgrade.
+先备份重要的本机数据，完全退出 DeepSeek Harness，再次执行安装命令获取目标版本，然后重启应用。升级前请查看[发布说明](https://github.com/ailawu0409/dsh-usage-stats/releases)。升级不会主动清空现有插件缓存文件。
 
-### Uninstall
+### 卸载
 
-Fully quit DeepSeek Harness, then remove the package and restart:
+先完全退出 DeepSeek Harness，再移除插件并重启：
 
 ```sh
 dsh plugin --profile desktop remove dsh-usage-stats
 ```
 
-Removing the package does not delete the plugin's cache file. To remove the remaining local statistics as well, delete `<profile>/plugin-state/usage-stats-cache.json` while the app is not running.
+移除插件不会删除缓存文件。若同时想清除本机统计数据，请在应用未运行时删除 `<profile>/plugin-state/usage-stats-cache.json`。
 
-## Data source and accounting
+## 数据来源与统计口径
 
-All data comes from **local session logs** (read-only; no network access and nothing is uploaded). The plugin reads through the host's session services; the only file it writes is its own fold cache.
+全部数据来自**本机会话日志**（只读，不联网、不上报）。插件通过宿主的会话服务读取数据；唯一写入的是自己的折叠缓存文件。
 
-- Total tokens: sum of `usage` on every `assistant/message` in the Sessions the host still stores (`totalTokens` when present and positive, otherwise `inputTokens + outputTokens`).
-- Peak tokens: highest single-day usage, using the local time zone calendar day.
-- Longest chat: the maximum, within one session, of the summed completed `turn/start → turn/end` durations, so idle time across an overnight gap is not counted.
-- Turns: counted on the **start day** of `turn/start`; a turn that crosses midnight counts on the day it started.
-- Model label: `message.source.model`, falling back to `source.provider`, then `unknown`.
-- Deduplication: forked sessions skip the prefix inherited from their parent, so they are not counted twice.
-- Lifetime totals vs detail window: totals, peak, longest chat, and model usage come from **all** folded history. Only the per-day detail sent to the Client is limited to a lookback of about 400 days (today plus the preceding 400 days), which covers the 53-week heatmap and both trend ranges.
-- Session scope: only Sessions currently in the persistence listing are counted — archived and unarchived alike. A deleted or otherwise removed Session drops out of totals, peak, heatmap, trend, model share, and the per-Session list on the next scan or **Refresh**. A failed read or a `migration-required` Session never makes accumulated values shrink — the previous result is retained, and only Sessions that have never been counted are reported as skipped.
-- Session list: Sessions that are still listed in persistence, are not subagent children, and have a token total above zero become rows (archived Sessions included). Rows are ordered by token usage and capped at 200. Titles come from the host's Session-list projections (the same titles the sidebar shows); a missing title falls back to "Untitled session · short id". The list does not depend on the Workspace registry.
-- Cap: one scan reads and folds at most 20,000 **currently listed** Sessions; already-cached entries beyond the cap are still counted, uncached ones are not.
+- 累计 Token：当前仍在持久化列表中的会话里，所有 `assistant/message` 的 `usage` 求和（`totalTokens` 存在且大于 0 时优先，否则 `inputTokens + outputTokens`）。
+- 峰值 Token：单日最高用量，按本机时区自然日。
+- 最长聊天时长：单会话内各轮已完成的 `turn/start → turn/end` 时长之和的最大值，避免跨夜空闲被计入。
+- 轮次：按 `turn/start` 的**开始日**计数，跨午夜的轮次计在开始那天。
+- 模型名称：取 `message.source.model`，回退 `source.provider`，再回退 `unknown`。
+- 去重：fork 会话跳过从父会话继承的前缀，避免重复计数。
+- 终身总量与明细窗口：累计、峰值、最长聊天与模型分布基于**全部**折叠历史；只有发给 Client 的每日明细受约 400 天回看限制（今天 + 前 400 天），足以覆盖 53 周热力图与两个趋势区间。
+- 会话范围：只统计当前仍在持久化列表中的会话（未归档与已归档都计入）；会话被删除或移出存储后，其用量会从累计、峰值、热力图、趋势、模型分布与会话用量列表中一起移除（下次统计或点击「刷新」时生效）。读取失败或 `migration-required` 的会话不会让累计值回退——沿用上次结果，只有从未统计过的会话才计入「已跳过」。
+- 会话列表：列出「仍在持久化列表中、不是子智能体会话、且 Token 用量大于 0」的会话（已归档也包含）；按 Token 用量降序，最多 200 条。标题取自宿主会话列表的投影结果（与侧栏一致）；没有标题时回退为「未命名会话 · 短 id」。列表不再依赖 Workspace 注册表。
+- 上限：单次扫描最多读取/折叠 **当前列表中** 20,000 个会话；超出部分若有缓存则沿用缓存，否则不计入。
 
-## Privacy and local data
+## 本地数据与隐私
 
-The plugin has no telemetry, analytics, or network requests. It reads local session logs read-only through DeepSeek Harness's session services and writes only one file per profile:
+插件没有遥测、分析或网络请求。它通过 DeepSeek Harness 的会话服务只读本地会话日志，并且每个 profile 只写入一个文件：
 
-- `<profile>/plugin-state/usage-stats-cache.json` — folded per-session token counts, per-day model buckets, turn counts, chat durations. The cache keeps only Sessions that are still listed and contains session IDs and model names but no message text, prompts, titles, or credentials.
+- `<profile>/plugin-state/usage-stats-cache.json` —— 折叠后的每会话 Token 数、按日模型桶、轮次数、聊天时长。缓存只保留当前仍在列表中的会话，包含会话 ID 与模型名，但不含消息正文、提示词、标题或凭据。
 
-Each DSH profile has its own `plugin-state` directory. The cache is loaded into memory once at plugin startup; later scans do not re-read the file. To clear all history, **fully quit DeepSeek Harness, delete the cache file, then restart the app** — deleting it while the app is running does not clear the in-memory cache, and the next scan rebuilds it from the current Session listing. Treat the cache as local data and do not attach it to public issues without review.
+每个 DSH profile 有独立的 `plugin-state` 目录。缓存只在插件启动时读入内存一次，后续扫描不会重新读盘。如需清空全部历史，必须**先完全退出 DeepSeek Harness，删除缓存文件，再重启应用**——运行中删除文件不会清掉内存缓存，下一次扫描会按当前列表重建缓存。请把缓存视为本机数据，未经检查不要附到公开 issue。
 
-## Performance and cache
+## 性能与缓存
 
-- Opening the page is incremental: only Sessions changed since the last scan are re-read.
-- **Refresh** re-reads every currently listed Session and bypasses the short failure cooldown for unreadable Sessions, so it can take longer than a normal open. Scans are bounded and concurrent requests share one in-flight scan.
-- The plugin warms the statistics shortly after startup, so the first open is usually served from the cache.
+- 打开页面是增量统计：只有自上次扫描以来发生变化的会话会被重新读取。
+- **刷新**会重新读取当前列表中的所有会话，并绕过不可读会话的短暂失败冷却，因此可能比普通打开更久。扫描有边界，并发请求会合并为一次扫描。
+- 插件启动后不久会预热一次统计，因此首次打开通常直接命中缓存。
 
-## Troubleshooting
+## 常见问题
 
-- **Usage Statistics is missing from Settings.** Confirm the package is installed in the active profile and restart DeepSeek Harness.
-- **The page says usage statistics are unavailable.** The Client could not mount or call the Host Remote. Refresh the page, verify the host version and the profile plugin, then restart DeepSeek Harness.
-- **Some sessions are skipped.** A log could not be read or is marked `migration-required`; the plugin keeps any previous result and reports only sessions that were never counted. Failed reads are retried later or when you press Refresh.
-- **Refresh failed but the old numbers remain.** This is intentional: a failed refresh must not clear existing data. Retry, and restart the app if the error persists.
-- **Usage by session is missing or its titles are stale.** The page has not scanned since a Session was deleted or archived, or the host's session-list service is unavailable (titles only). Press Refresh; missing titles fall back to the short id while the other statistics continue to work.
-- **Clearing history did not work.** Fully quit DeepSeek Harness before deleting the cache file, then restart — see [Privacy and local data](#privacy-and-local-data).
+- **设置里看不到「使用统计」**：确认包已安装到当前 profile，并重启 DeepSeek Harness。
+- **页面提示无法读取用量统计**：Client 无法挂载或调用 Host Remote。刷新页面、确认宿主版本和 profile 插件后重启 DeepSeek Harness。
+- **有会话被跳过**：某个日志无法读取或被标记为 `migration-required`；插件会保留上次结果，只把从未统计过的会话计入跳过。失败的读取会在之后或点击「刷新」时重试。
+- **刷新失败但旧数字还在**：这是有意的设计——刷新失败不得清空已有数据。请重试；如果持续失败，重启应用。
+- **会话用量卡片缺失或标题未更新**：页面尚未在删除或归档变化后重新统计，或宿主的会话列表服务不可用（只影响标题）。点击「刷新」；标题会回退为短 id，但其他统计不受影响。
+- **清空历史没有生效**：必须先完全退出 DeepSeek Harness，再删除缓存文件并重启——见[本地数据与隐私](#本地数据与隐私)。
 
-## Development
+## 开发
 
 ```sh
 npm run check       # node --check index.js client.js
-npm run test:host   # host tests only
-npm run test:client # client tests only
-npm test            # host + client tests
-npm pack --dry-run  # inspect published files
+npm run test:host   # 仅运行 Host 端测试
+npm run test:client # 仅运行 Client 端测试
+npm test            # 运行全部测试
+npm pack --dry-run  # 检查实际发布内容
 ```
 
-There are no third-party runtime dependencies. Tests use temporary directories and fake services and never touch real session data. CI runs `npm run check` and `npm test` on ubuntu/windows with Node 22 and 24, plus a package job that runs `npm pack --dry-run`.
+无第三方运行时依赖。测试使用临时目录与假服务，不会接触真实会话数据。CI 在 ubuntu / windows × Node 22 / 24 上运行 `npm run check` 与 `npm test`，另有 package job 运行 `npm pack --dry-run`。
 
-## Structure
+## 结构
 
-| File | Purpose |
+| 文件 | 作用 |
 | --- | --- |
-| `index.js` | Host half: scans session logs, folds statistics, per-session list (archived included), durable cache, Remote service |
-| `client.js` | Client half: settings page, heatmap/trend/donut charts, per-session usage list, hover cards, i18n, navigation icon slot |
-| `cordis.patch.yml` | Plugin row registration |
-| `locale/*.json` | Plugin manifest title and description |
-| `icon.svg` | Plugin icon |
-| `package.json` | Exports, DSH plugin configuration, `files` manifest and scripts |
-| `test/host.test.mjs`, `test/client.test.mjs` | Host / Client tests |
-| `AGENTS.md` | Development-agent guide, in Chinese |
-| `CONTRIBUTING.md`, `SECURITY.md` | Contribution guide and security policy |
-| `.github/workflows/ci.yml` | CI matrix and package check |
+| `index.js` | Host 半：扫描会话日志、折叠统计、按会话列表（含已归档）、持久缓存、Remote 服务 |
+| `client.js` | Client 半：设置页、热力图/折线/环形图、会话用量列表、悬停浮层、i18n、导航图标 slot |
+| `cordis.patch.yml` | 插件行注册 |
+| `locale/*.json` | 插件清单标题与描述 |
+| `icon.svg` | 插件图标 |
+| `package.json` | 包导出、DSH 插件配置、`files` 清单与开发脚本 |
+| `test/host.test.mjs`、`test/client.test.mjs` | Host / Client 测试 |
+| `AGENTS.md` | 开发代理指南（中文） |
+| `CONTRIBUTING.md`、`SECURITY.md` | 贡献指南与安全策略 |
+| `.github/workflows/ci.yml` | CI 矩阵与 package 检查 |
 
-`npm pack --dry-run` publishes 10 files: `index.js`, `client.js`, `cordis.patch.yml`, `locale/en.json`, `locale/zh.json`, `icon.svg`, plus npm's automatic `package.json`, `LICENSE`, `README.md`, and `README.zh-CN.md`. `AGENTS.md`, `CONTRIBUTING.md`, `SECURITY.md`, the CI workflow, and the tests stay in the repository.
+`npm pack --dry-run` 实际发布 10 个文件：`index.js`、`client.js`、`cordis.patch.yml`、`locale/en.json`、`locale/zh.json`、`icon.svg`，以及 npm 自动带入的 `package.json`、`LICENSE`、`README.md`、`README.en.md`。`AGENTS.md`、`CONTRIBUTING.md`、`SECURITY.md`、CI 配置与测试只留在仓库中。
 
-## Known limitations
+## 已知限制
 
-- Deleting a Session reduces the totals: statistics cover only Sessions that still exist (archived or not), so a deleted Session drops out on the next scan.
-- Clearing history requires a full host restart — see [Privacy and local data](#privacy-and-local-data).
-- Token accounting differs from ZCode: this plugin prefers `usage.totalTokens`, otherwise `inputTokens + outputTokens`; ZCode's `computedTotalTokens` is `input + cache + output`, so the numbers can differ. ZCode keeps raw usage detail for 30 days by default; this plugin keeps lifetime totals and limits only the per-day detail to about 400 days.
-- The "Last 7 days" trend plots 8 points and "Last 30 days" plots 31 points; the date axis shows at most 8 labels, and only the six models with the most tokens in the selected range are drawn.
-- The 20,000 cap applies to currently listed Sessions per scan; Sessions beyond the cap with a cached fold are still counted.
-- The "Usage by session" list shows at most 200 rows and reflects the Session set of the last scan; archived Sessions are included.
-- On a narrow settings panel the heatmap shows fewer weeks instead of shrinking cells, so a full year is not visible on narrow panels.
-- The empty state appears when total tokens are zero; after upgrading, the first scan drops deleted Sessions, so the totals can be lower than before.
+- 删除会话会减少累计数字：统计只覆盖当前仍存在的会话（未归档或已归档），删除后其用量会在下一次统计时移除。
+- 清空历史必须完全重启宿主——见[本地数据与隐私](#本地数据与隐私)。
+- Token 口径与 ZCode 不同：本插件优先用 `usage.totalTokens`，否则用 `inputTokens + outputTokens`；ZCode 的 `computedTotalTokens` 是 `input + cache + output`，两者可能不同。ZCode 的原始用量明细默认只保留 30 天，本插件保留终身累计，仅每日明细限制为约 400 天。
+- 「近 7 日」趋势图绘制 8 个点、「近 30 日」绘制 31 个点；日期轴最多显示 8 个标签，且只绘制所选区间内用量前 6 的模型。
+- 20,000 上限只作用于单次扫描的当前列表会话；超出且没有缓存的会话不会被统计。
+- 「会话用量」列表最多显示 200 行，反映最近一次统计时的会话集合；归档会话也在列表中。
+- 设置面板较窄时热力图会减少周数而不是缩小格子，因此窄面板看不到完整一年。
+- 累计 Token 为 0 时显示空状态；升级到本版本后首次统计会剔除已删除会话，数字可能比旧版本低。
 
-## Contributing and security
+## 贡献与安全
 
-- [Contributing guide](CONTRIBUTING.md)
-- [Security policy](SECURITY.md)
+- 贡献指南：[CONTRIBUTING.md](CONTRIBUTING.md)
+- 安全策略：[SECURITY.md](SECURITY.md)
 
-## License
+## 许可
 
-MIT, see [LICENSE](LICENSE).
+MIT，见 [LICENSE](LICENSE)。

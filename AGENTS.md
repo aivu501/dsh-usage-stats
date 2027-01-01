@@ -1,6 +1,6 @@
 # AGENTS.md
 
-本文件面向在本仓库中工作的编码代理，适用于整个项目。面向用户的文档是英文 `README.md` 与中文 `README.zh-CN.md`；任何用户可见的变更都必须同步更新这两份 README。
+本文件面向在本仓库中工作的编码代理，适用于整个项目。面向用户的文档是中文主文档 `README.md`（GitHub 默认展示）与英文副本 `README.en.md`；任何用户可见的变更都必须同步更新这两份 README。
 
 ## 项目概览
 
@@ -28,7 +28,7 @@ dsh-usage-stats 是一个非官方的 DeepSeek Harness 设置面板插件，在�
 | `cordis.patch.yml` | 插件行注册（id `usage-stats`） | ✓ |
 | `locale/en.json`、`locale/zh.json` | 插件清单标题与描述（不是页面文案） | ✓ |
 | `icon.svg` | 插件图标 | ✓ |
-| `README.md`、`README.zh-CN.md` | 用户文档（英文 / 中文） | ✓ |
+| `README.md`、`README.en.md` | 用户文档（中文主文档 / 英文） | ✓ |
 | `LICENSE` | MIT 许可 | ✓ |
 | `test/host.test.mjs`、`test/client.test.mjs` | Host / Client 测试 | — |
 | `AGENTS.md` | 本文件：开发代理指南（中文） | — |
@@ -111,6 +111,7 @@ npm pack --dry-run  # 检查实际发布内容
 - 发布前运行 `npm run check`、`npm test`、`npm pack --dry-run`，并核对发布清单与两份 README。
 - 保持 `package.json`、Git 标签（`v<version>`）与 GitHub Releases 一致。
 - GitHub Release 一律创建为正式发布（非 draft、非 pre-release），即使版本号带有 alpha、beta、rc 等预发布标识。
+- GitHub 仓库简介与 Release 说明以中文为主；Release 说明中文在前，可附英文在后。
 
 ## 验证要求
 

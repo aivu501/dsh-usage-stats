@@ -27,7 +27,7 @@ Use `npm run test:host` or `npm run test:client` while iterating on one half of 
 - Preserve the local-only privacy boundary: no network access, telemetry, or uploads.
 - Keep the statistics accounting, cache migration, retention, and failure-cooldown behavior consistent with both READMEs.
 - Add or update tests for behavior changes; do not only adjust assertions to hide a regression.
-- Update `README.md` and `README.zh-CN.md` when user-visible behavior, accounting, installation, or limitations change.
+- Update `README.md` and `README.en.md` when user-visible behavior, accounting, installation, or limitations change.
 - Avoid unrelated refactors, formatting changes, and dependency upgrades.
 - Run `npm run check`, `npm test`, and `npm pack --dry-run` before opening a pull request.
 
